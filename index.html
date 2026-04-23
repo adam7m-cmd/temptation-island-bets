@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Temptation Island Bets 🌴</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+      min-height: 100vh;
+      color: #fff;
+      padding: 16px;
+    }
+
+    header { text-align: center; padding: 24px 0 20px; }
+
+    header h1 {
+      font-size: 1.8rem;
+      font-weight: 800;
+      background: linear-gradient(90deg, #f7971e, #ffd200);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    header p { color: #a0c4d8; font-size: 0.85rem; margin-top: 4px; }
+
+    /* Scoreboard */
+    .scoreboard-wrap {
+      max-width: 480px;
+      margin: 0 auto 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .score-row {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+
+    .score-row-label {
+      font-size: 0.65rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.9px;
+      padding: 6px 14px;
+      background: rgba(255,255,255,0.06);
+      border-bottom: 1px solid rgba(255,255,255,0.07);
+    }
+
+    .score-row-label.outcome-label { color: #86efac; }
+    .score-row-label.cheats-label  { color: #d8b4fe; }
+
+    .score-cards { display: flex; }
+
+    .score-card {
+      flex: 1;
+      padding: 10px 8px;
+      text-align: center;
+      border-right: 1px solid rgba(255,255,255,0.07);
+    }
+
+    .score-card:last-child { border-right: none; }
+
+    .score-card .name {
+      font-size: 0.7rem;
+      color: #a0c4d8;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      margin-bottom: 2px;
+    }
+
+    .score-card .points { font-size: 1.8rem; font-weight: 800; }
+    .outcome-label + .score-cards .points { color: #86efac; }
+    .cheats-label  + .score-cards .points { color: #d8b4fe; }
+
+    /* Couple card */
+    .couple-section {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 18px;
+      margin-bottom: 16px;
+      overflow: hidden;
+      max-width: 640px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .couple-header {
+      background: rgba(255,255,255,0.1);
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .couple-header h2 { font-size: 1.1rem; font-weight: 700; color: #ffd200; }
+
+    .outcome-btn {
+      background: rgba(247,151,30,0.15);
+      border: 1px solid rgba(247,151,30,0.4);
+      color: #f7971e;
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 0.72rem;
+      cursor: pointer;
+      font-weight: 600;
+      transition: background 0.2s;
+    }
+
+    .outcome-btn:hover { background: rgba(247,151,30,0.3); }
+
+    .outcome-display {
+      background: rgba(34,197,94,0.12);
+      border-top: 1px solid rgba(34,197,94,0.25);
+      padding: 10px 18px;
+      font-size: 0.82rem;
+      color: #86efac;
+      display: none;
+    }
+
+    .outcome-display.visible { display: block; }
+
+    /* Bets grid */
+    .bets-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .bet-col {
+      padding: 14px 12px 16px;
+      border-right: 1px solid rgba(255,255,255,0.07);
+    }
+
+    .bet-col:last-child { border-right: none; }
+
+    .bettor-name {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.9px;
+      color: #a0c4d8;
+      margin-bottom: 10px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .cat-label {
+      font-size: 0.62rem;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      font-weight: 700;
+      margin-bottom: 5px;
+      color: #5a8aa5;
+    }
+
+    .tags { margin-bottom: 8px; }
+
+    .tag {
+      display: inline-block;
+      border-radius: 6px;
+      padding: 2px 7px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      margin: 2px 2px 2px 0;
+      line-height: 1.5;
+    }
+
+    .tag-together { background: rgba(34,197,94,0.18);  color: #86efac; border: 1px solid rgba(34,197,94,0.3); }
+    .tag-single   { background: rgba(239,68,68,0.18);  color: #fca5a5; border: 1px solid rgba(239,68,68,0.3); }
+    .tag-new      { background: rgba(14,165,233,0.18); color: #7dd3fc; border: 1px solid rgba(14,165,233,0.3); }
+    .tag-cheats   { background: rgba(168,85,247,0.18); color: #d8b4fe; border: 1px solid rgba(168,85,247,0.3); }
+
+    /* Scoring checkbox row */
+    .score-check {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.09);
+      border-radius: 8px;
+      padding: 5px 8px;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .score-check:hover { background: rgba(255,255,255,0.1); }
+
+    .score-check input[type="checkbox"] {
+      width: 15px;
+      height: 15px;
+      accent-color: #ffd200;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .score-check span {
+      font-size: 0.7rem;
+      color: #7db3cc;
+      font-weight: 600;
+      pointer-events: none;
+    }
+
+    .score-check.correct {
+      background: rgba(255,210,0,0.12);
+      border-color: rgba(255,210,0,0.3);
+    }
+
+    .score-check.correct span { color: #ffd200; }
+
+    .bet-divider {
+      border: none;
+      border-top: 1px dashed rgba(255,255,255,0.08);
+      margin: 10px 0 8px;
+    }
+
+    /* Modal */
+    .modal-overlay {
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,0.7);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 16px;
+    }
+
+    .modal-overlay.open { display: flex; }
+
+    .modal {
+      background: #1a3344;
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 18px;
+      padding: 24px;
+      width: 100%;
+      max-width: 380px;
+    }
+
+    .modal h3 { font-size: 1rem; color: #ffd200; margin-bottom: 12px; }
+
+    .modal textarea {
+      width: 100%;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 10px;
+      color: #fff;
+      padding: 10px;
+      font-size: 0.85rem;
+      resize: vertical;
+      min-height: 80px;
+      font-family: inherit;
+    }
+
+    .modal textarea::placeholder { color: #5a8aa5; }
+    .modal-actions { display: flex; gap: 10px; margin-top: 14px; }
+
+    .btn-save {
+      flex: 1;
+      background: linear-gradient(90deg, #f7971e, #ffd200);
+      color: #1a1a1a;
+      border: none;
+      border-radius: 10px;
+      padding: 10px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+
+    .btn-cancel {
+      flex: 1;
+      background: rgba(255,255,255,0.08);
+      color: #a0c4d8;
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 10px;
+      padding: 10px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+
+    footer { text-align: center; color: #3d6880; font-size: 0.72rem; margin-top: 24px; padding-bottom: 16px; }
+
+    @media (max-width: 400px) {
+      .bet-col { padding: 10px 8px 12px; }
+      .tag { font-size: 0.65rem; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>🌴 Temptation Island Bets</h1>
+  <p>Season 2026 · Jace vs Adam vs Mark</p>
+</header>
+
+<div class="scoreboard-wrap">
+  <div class="score-row">
+    <div class="score-row-label outcome-label">Outcome Score</div>
+    <div class="score-cards">
+      <div class="score-card"><div class="name">Jace</div><div class="points" id="score-o-jace">0</div></div>
+      <div class="score-card"><div class="name">Adam</div><div class="points" id="score-o-adam">0</div></div>
+      <div class="score-card"><div class="name">Mark</div><div class="points" id="score-o-mark">0</div></div>
+    </div>
+  </div>
+  <div class="score-row">
+    <div class="score-row-label cheats-label">Cheats Score</div>
+    <div class="score-cards">
+      <div class="score-card"><div class="name">Jace</div><div class="points" id="score-c-jace">0</div></div>
+      <div class="score-card"><div class="name">Adam</div><div class="points" id="score-c-adam">0</div></div>
+      <div class="score-card"><div class="name">Mark</div><div class="points" id="score-c-mark">0</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ── KAYLEE / SUMMIT ── -->
+<div class="couple-section">
+  <div class="couple-header">
+    <h2>💑 Kaylee &amp; Summit</h2>
+    <button class="outcome-btn" onclick="openModal(0)">Set Outcome</button>
+  </div>
+  <div class="outcome-display" id="outcome-0"></div>
+  <div class="bets-grid">
+
+    <div class="bet-col">
+      <div class="bettor-name">Jace</div>
+      <div class="cat-label">Outcome</div>
+      <div class="tags"><span class="tag tag-together">Leave Together</span></div>
+      <label class="score-check" id="wrap-0-jace-o">
+        <input type="checkbox" id="c-0-jace-o"><span>Correct ✓</span>
+      </label>
+    </div>
+
+    <div class="bet-col">
+      <div class="bettor-name">Adam</div>
+      <div class="cat-label">Outcome</div>
+      <div class="tags"><span class="tag tag-together">Leave Together</span></div>
+      <label class="score-check" id="wrap-0-adam-o">
+        <input type="checkbox" id="c-0-adam-o"><span>Correct ✓</span>
+      </label>
+    </div>
+
+    <div class="bet-col">
+      <div class="bettor-name">Mark</div>
+      <div class="cat-label">Outcome</div>
+      <div class="tags"><span class="tag tag-single">Both Single</span></div>
+      <label class="score-check" id="wrap-0-mark-o">
+        <input type="checkbox" id="c-0-mark-o"><span>Correct ✓</span>
+      </label>
+      <hr class="bet-divider">
+      <div class="cat-label">Cheats</div>
+      <div class="tags"><span class="tag tag-cheats">Summit</span></div>
+      <label class="score-check" id="wrap-0-mark-c">
+        <input type="checkbox" id="c-0-mark-c"><span>Correct ✓</span>
+      </label>
+    </div>
+
+  </div>
+</div>
+
+<!-- ── SHYANNE / JACK ── -->
+<div class="couple-section">
+  <div class="couple-header">
+    <h2>💑 Shyanne &amp; Jack</h2>
+    <button class="outcome-btn" onclick="openModal(1)">Set Outcome</button>
+  </div>
+  <div class="outcome-display" id="outcome-1"></div>
+  <div class="bets-grid">
+
+    <div class="bet-col">
+      <div class="bettor-name">Jace</div>
+      <div class="cat-label">Outcome</div>
+      <div class="tags"><span class="tag tag-single">Both Single</span></div>
+      <label class="score-check" id="wrap-1-jace-o">
+        <input type="checkbox" id="c-1-jace-o"><span>Correct ✓</span>
+      </label>
+      <hr class="bet-divider">
+      <div class="cat-label">Cheats</div>
+      <div class="tags"><span class="tag tag-cheats">Jack</span></div>
+      <label class="score-check" id="wrap-1-jace-c">
+        <input type="checkbox" id="c-1-jace-c"><span>Correct ✓</span>
+      </label>
+    </div>
+
+    <div class="bet-col">
+      <div class="bettor-name">Adam</div>
+      <div class="cat-label">Outcome</div>
+      <div class="tags">
+        <span class="tag tag-single">Shyanne Single</span>
+        <span class="tag tag-new">Jack w/ New</span>
+      </div>
+      <label class="score-check" id="wrap-1-adam-o">
+        <input type="checkbox" id="c-1-adam-o"><span>Correct ✓</span>
+      </label>
+      <hr class="bet-divider">
+      <div class="cat-label">Cheats</div>
+      <div class="tags"><span class="tag tag-cheats">Jack (first)</span></div>
+      <label class="score-check" id="wrap-1-adam-c">
+        <input type="checkbox" id="c-1-adam-c"><span>Correct ✓</span>
+      </label>
+    </div>
+
+    <div class="bet-col">
+      <div class="bettor-name">Mark</div>
+      <div class="cat-label">Outcome</div>
+      <div class="tags"><span class="tag tag-together">Leave Together</span></div>
+      <label class="score-check" id="wrap-1-mark-o">
+        <input type="checkbox" id="c-1-mark-o"><span>Correct ✓</span>
+      </label>
+    </div>
+
+  </div>
+</div>
+
+<!-- ── SYDNEY / MIKEY ── -->
+<div class="couple-section">
+  <div class="couple-header">
+    <h2>💑 Sydney &amp; Mikey</h2>
+    <button class="outcome-btn" onclick="openModal(2)">Set Outcome</button>
+  </div>
+  <div class="outcome-display" id="outcome-2"></div>
+  <div class="bets-grid">
+
+    <div class="bet-col">
+      <div class="bettor-name">Jace</div>
+      <div class="cat-label">Outcome</div>
+      <div class="tags"><span class="tag tag-single">Both Single</span></div>
+      <label class="score-check" id="wrap-2-jace-o">
+        <input type="checkbox" id="c-2-jace-o"><span>Correct ✓</span>
+      </label>
+      <hr class="bet-divider">
+      <div class="cat-label">Cheats</div>
+      <div class="tags"><span class="tag tag-cheats">Mikey</span></div>
+      <label class="score-check" id="wrap-2-jace-c">
+        <input type="checkbox" id="c-2-jace-c"><span>Correct ✓</span>
+      </label>
+    </div>
+
+    <div class="bet-col">
+      <div class="bettor-name">Adam</div>
+      <div class="cat-label">Outcome</div>
+      <div class="tags">
+        <span class="tag tag-new">Sydney w/ New</span>
+        <span class="tag tag-single">Mikey Single</span>
+      </div>
+      <label class="score-check" id="wrap-2-adam-o">
+        <input type="checkbox" id="c-2-adam-o"><span>Correct ✓</span>
+      </label>
+      <hr class="bet-divider">
+      <div class="cat-label">Cheats</div>
+      <div class="tags"><span class="tag tag-cheats">Mikey (first &amp; often)</span></div>
+      <label class="score-check" id="wrap-2-adam-c">
+        <input type="checkbox" id="c-2-adam-c"><span>Correct ✓</span>
+      </label>
+    </div>
+
+    <div class="bet-col">
+      <div class="bettor-name">Mark</div>
+      <div class="cat-label">Outcome</div>
+      <div class="tags"><span class="tag tag-single">Both Single</span></div>
+      <label class="score-check" id="wrap-2-mark-o">
+        <input type="checkbox" id="c-2-mark-o"><span>Correct ✓</span>
+      </label>
+      <hr class="bet-divider">
+      <div class="cat-label">Cheats</div>
+      <div class="tags"><span class="tag tag-cheats">Mikey</span></div>
+      <label class="score-check" id="wrap-2-mark-c">
+        <input type="checkbox" id="c-2-mark-c"><span>Correct ✓</span>
+      </label>
+    </div>
+
+  </div>
+</div>
+
+<!-- ── SCARLETT / COLE ── -->
+<div class="couple-section">
+  <div class="couple-header">
+    <h2>💑 Scarlett &amp; Cole</h2>
+    <button class="outcome-btn" onclick="openModal(3)">Set Outcome</button>
+  </div>
+  <div class="outcome-display" id="outcome-3"></div>
+  <div class="bets-grid">
+
+    <div class="bet-col">
+      <div class="bettor-name">Jace</div>
+      <div class="cat-label">Outcome</div>
+      <div class="tags"><span class="tag tag-single">Both Single</span></div>
+      <label class="score-check" id="wrap-3-jace-o">
+        <input type="checkbox" id="c-3-jace-o"><span>Correct ✓</span>
+      </label>
+      <hr class="bet-divider">
+      <div class="cat-label">Cheats</div>
+      <div class="tags"><span class="tag tag-cheats">Scarlett</span></div>
+      <label class="score-check" id="wrap-3-jace-c">
+        <input type="checkbox" id="c-3-jace-c"><span>Correct ✓</span>
+      </label>
+    </div>
+
+    <div class="bet-col">
+      <div class="bettor-name">Adam</div>
+      <div class="cat-label">Outcome</div>
+      <div class="tags"><span class="tag tag-together">Leave Together</span></div>
+      <label class="score-check" id="wrap-3-adam-o">
+        <input type="checkbox" id="c-3-adam-o"><span>Correct ✓</span>
+      </label>
+    </div>
+
+    <div class="bet-col">
+      <div class="bettor-name">Mark</div>
+      <div class="cat-label">Outcome</div>
+      <div class="tags">
+        <span class="tag tag-new">Scarlett w/ New</span>
+        <span class="tag tag-single">Cole Single</span>
+      </div>
+      <label class="score-check" id="wrap-3-mark-o">
+        <input type="checkbox" id="c-3-mark-o"><span>Correct ✓</span>
+      </label>
+      <hr class="bet-divider">
+      <div class="cat-label">Cheats</div>
+      <div class="tags"><span class="tag tag-cheats">Scarlett</span></div>
+      <label class="score-check" id="wrap-3-mark-c">
+        <input type="checkbox" id="c-3-mark-c"><span>Correct ✓</span>
+      </label>
+    </div>
+
+  </div>
+</div>
+
+<footer>4 couples · outcome + cheats scored separately</footer>
+
+<!-- Outcome Modal -->
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <h3 id="modal-title">Set Outcome</h3>
+    <textarea id="modal-input" placeholder="What actually happened?"></textarea>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+      <button class="btn-save" onclick="saveOutcome()">Save</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const couples = ['Kaylee & Summit','Shyanne & Jack','Sydney & Mikey','Scarlett & Cole'];
+  const bettors = ['jace','adam','mark'];
+
+  function recalc() {
+    const outcome = { jace: 0, adam: 0, mark: 0 };
+    const cheats  = { jace: 0, adam: 0, mark: 0 };
+    for (let c = 0; c < 4; c++) {
+      for (const b of bettors) {
+        const oCb = document.getElementById('c-' + c + '-' + b + '-o');
+        const cCb = document.getElementById('c-' + c + '-' + b + '-c');
+        if (oCb && oCb.checked) outcome[b]++;
+        if (cCb && cCb.checked) cheats[b]++;
+      }
+    }
+    for (const b of bettors) {
+      document.getElementById('score-o-' + b).textContent = outcome[b];
+      document.getElementById('score-c-' + b).textContent = cheats[b];
+    }
+  }
+
+  window.addEventListener('DOMContentLoaded', () => {
+    // Attach change listener to every checkbox
+    document.querySelectorAll('input[type="checkbox"]').forEach(function(cb) {
+      cb.addEventListener('change', function() {
+        var wrapId = 'wrap-' + cb.id.slice(2); // c-0-jace-o -> wrap-0-jace-o
+        var wrap = document.getElementById(wrapId);
+        if (wrap) wrap.classList.toggle('correct', cb.checked);
+        recalc();
+        try {
+          var s = JSON.parse(localStorage.getItem('ti-bets-2026') || '{}');
+          s[cb.id] = cb.checked;
+          localStorage.setItem('ti-bets-2026', JSON.stringify(s));
+        } catch(e) {}
+      });
+    });
+
+    // Restore from localStorage if available
+    try {
+      var s = JSON.parse(localStorage.getItem('ti-bets-2026') || '{}');
+      document.querySelectorAll('input[type="checkbox"]').forEach(function(cb) {
+        if (s[cb.id]) {
+          cb.checked = true;
+          var wrap = document.getElementById('wrap-' + cb.id.slice(2));
+          if (wrap) wrap.classList.add('correct');
+        }
+      });
+      for (var i = 0; i < 4; i++) {
+        if (s['outcome-' + i]) showOutcome(i, s['outcome-' + i]);
+      }
+    } catch(e) {}
+
+    recalc();
+  });
+
+  let currentCouple = null;
+
+  function openModal(idx) {
+    currentCouple = idx;
+    document.getElementById('modal-title').textContent = '📺 ' + couples[idx] + ' — Actual Outcome';
+    document.getElementById('modal-input').value = load()['outcome-' + idx] || '';
+    document.getElementById('modal').classList.add('open');
+  }
+
+  function closeModal() { document.getElementById('modal').classList.remove('open'); currentCouple = null; }
+
+  function saveOutcome() {
+    const text = document.getElementById('modal-input').value.trim();
+    if (currentCouple === null) return;
+    const s = load();
+    if (text) { s['outcome-' + currentCouple] = text; showOutcome(currentCouple, text); }
+    else {
+      delete s['outcome-' + currentCouple];
+      const el = document.getElementById('outcome-' + currentCouple);
+      el.textContent = ''; el.classList.remove('visible');
+    }
+    save(s); closeModal();
+  }
+
+  function showOutcome(idx, text) {
+    const el = document.getElementById('outcome-' + idx);
+    el.textContent = '📺 Outcome: ' + text;
+    el.classList.add('visible');
+  }
+
+  document.getElementById('modal').addEventListener('click', e => {
+    if (e.target === document.getElementById('modal')) closeModal();
+  });
+</script>
+</body>
+</html>
